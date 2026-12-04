@@ -145,20 +145,23 @@ int lsh_launch(char **args)
 int lsh_cd(char **args);
 int lsh_help(char **args);
 int lsh_exit(char **args);
+int lsh_echo(char **args);
 
 /*
   List of builtin commands, followed by their corresponding functions.
  */
 char *builtin_str[] = {
-  "cd",
+  "cd",  
   "help",
-  "exit"
+  "exit",
+  "echo"
 };
 
 int (*builtin_func[]) (char **) = {
   &lsh_cd,
   &lsh_help,
-  &lsh_exit
+  &lsh_exit,
+  &lsh_echo
 };
 
 int lsh_num_builtins() {
@@ -192,6 +195,23 @@ int lsh_help(char **args)
   }
 
   printf("Use the man command for information on other programs.\n");
+  return 1;
+}
+
+int lsh_echo(char **args)
+{
+  int i = 0;
+
+  while (args[i] != NULL) {
+    if(i == 1)  
+    {
+      printf("%s", args[i]);
+    } else if (i > 1) {
+      printf(" %s", args[i]);
+    }
+     i++;
+  }
+  printf("\n");
   return 1;
 }
 
