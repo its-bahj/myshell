@@ -9,7 +9,9 @@ void lsh_loop(void);
 char *lsh_read_line(void);
 char **lsh_split_line(char *line);
 int lsh_execute(char **args);
-// test
+// early decleration for history
+char **hist = NULL;
+int pos = 0;
 
 int main(int argc, char *argv[]) {
     // Load Config files, if any
@@ -22,16 +24,42 @@ int main(int argc, char *argv[]) {
     return EXIT_SUCCESS;
 }
 
+#define LSH_HIS_BUFSIZE 64
 void lsh_loop(void)
 {
     char *line;
+    char *hist_line;
     char **args;
     int status;
+    int hist_buf = LSH_HIS_BUFSIZE;
+    hist = malloc(hist_buf * sizeof(char*));
+
+    if (!hist) {
+        fprintf(stderr, "lsh: allocation error\n");
+        exit(EXIT_FAILURE);
+    }
 
     do {
         printf("> ");
         line = lsh_read_line();
+        hist_line = strdup(line);
         args = lsh_split_line(line);
+
+        if(line != NULL)
+        {
+          hist[pos] = hist_line;
+          pos++;
+
+          if(pos >= hist_buf) {
+            hist_buf += LSH_HIS_BUFSIZE;
+            hist = realloc(hist, hist_buf * sizeof(char*));
+            if(!hist) {
+                fprintf(stderr, "lsh: allocation error\n");
+                exit(EXIT_FAILURE);
+            }
+          }
+        }
+
         status = lsh_execute(args);
 
         free(line);
@@ -144,6 +172,8 @@ int lsh_launch(char **args)
  */
 int lsh_cd(char **args);
 int lsh_help(char **args);
+// potentially adjust for history
+int lsh_history(char **args);
 int lsh_exit(char **args);
 int lsh_echo(char **args);
 
@@ -153,15 +183,17 @@ int lsh_echo(char **args);
 char *builtin_str[] = {
   "cd",  
   "help",
-  "exit",
-  "echo"
+  "history",
+  "echo",
+  "exit"
 };
 
 int (*builtin_func[]) (char **) = {
   &lsh_cd,
   &lsh_help,
-  &lsh_exit,
-  &lsh_echo
+  &lsh_history,
+  &lsh_echo,
+  &lsh_exit
 };
 
 int lsh_num_builtins() {
@@ -195,6 +227,19 @@ int lsh_help(char **args)
   }
 
   printf("Use the man command for information on other programs.\n");
+  return 1;
+}
+
+int lsh_history(char **args)
+{
+  for(int i = 0; i <= sizeof(pos); i++)
+  {
+    if(hist[i] != NULL)
+    {
+       printf("%s", hist[i]);
+      printf("\n");
+    }
+  }
   return 1;
 }
 
