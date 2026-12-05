@@ -9,7 +9,9 @@ void lsh_loop(void);
 char *lsh_read_line(void);
 char **lsh_split_line(char *line);
 int lsh_execute(char **args);
+
 // early decleration for history
+// will have to allocate and reallocate memory since array size isn't known
 char **hist = NULL;
 int pos = 0;
 
